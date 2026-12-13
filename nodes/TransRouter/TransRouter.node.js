@@ -102,6 +102,7 @@ class TransRouter {
 					default: {},
 					displayOptions: { show: { operation: ['analyzeImage'] } },
 					options: [
+						{ displayName: 'Thinking Effort', name: 'reasoningEffort', type: 'options', default: '', description: 'Seberapa dalam model berpikir (reasoning_effort). Kosong = bawaan model. Pilih None/Minimal agar cepat dan hemat; High untuk soal sulit. Tidak semua model mendukung; model yang menolak akan mengembalikan galat.', options: [{ name: 'Bawaan Model', value: '' }, { name: 'None (Tanpa Berpikir)', value: 'none' }, { name: 'Minimal', value: 'minimal' }, { name: 'Low', value: 'low' }, { name: 'Medium', value: 'medium' }, { name: 'High', value: 'high' }] },
 						{ displayName: 'Detail', name: 'detail', type: 'options', default: 'auto', options: [{ name: 'Auto', value: 'auto' }, { name: 'Rendah (hemat)', value: 'low' }, { name: 'Tinggi', value: 'high' }] },
 						{ displayName: 'Max Tokens', name: 'maxTokens', type: 'number', default: 300, description: 'Model reasoning butuh nilai besar (800+)' },
 						{ displayName: 'Timeout (Detik)', name: 'timeout', type: 'number', default: 180 },
@@ -117,6 +118,7 @@ class TransRouter {
 					displayOptions: { show: { operation: ['chat'] } },
 					options: [
 						{ displayName: 'Max Tokens', name: 'maxTokens', type: 'number', default: 1024, description: 'Model berpikir (reasoning) butuh nilai besar, mis. 800+' },
+						{ displayName: 'Thinking Effort', name: 'reasoningEffort', type: 'options', default: '', description: 'Seberapa dalam model berpikir (reasoning_effort). Kosong = bawaan model. Pilih None/Minimal agar cepat dan hemat; High untuk soal sulit. Tidak semua model mendukung; model yang menolak akan mengembalikan galat.', options: [{ name: 'Bawaan Model', value: '' }, { name: 'None (Tanpa Berpikir)', value: 'none' }, { name: 'Minimal', value: 'minimal' }, { name: 'Low', value: 'low' }, { name: 'Medium', value: 'medium' }, { name: 'High', value: 'high' }] },
 						{ displayName: 'Temperature', name: 'temperature', type: 'number', typeOptions: { minValue: 0, maxValue: 2, numberPrecision: 2 }, default: 0.7 },
 						{ displayName: 'Timeout (Detik)', name: 'timeout', type: 'number', default: 180 },
 						{ displayName: 'Hasil Lengkap', name: 'raw', type: 'boolean', default: false, description: 'Whether to kembalikan respons mentah, bukan ringkasan text/usage' },
@@ -176,6 +178,7 @@ class TransRouter {
 					if (!urls.length) throw new Error('Tidak ada gambar untuk dianalisis');
 					const content = [{ type: 'text', text }, ...urls.map((url) => ({ type: 'image_url', image_url: { url, detail } }))];
 					const body = { model, messages: [{ role: 'user', content }], stream: false, max_tokens: io.maxTokens || 300 };
+					if (io.reasoningEffort) body.reasoning_effort = io.reasoningEffort;
 					const r = await this.helpers.httpRequestWithAuthentication.call(this, 'transRouterApi', {
 						method: 'POST', url: `${base(creds)}/chat/completions`, body, json: true, timeout: (io.timeout || 180) * 1000,
 					});
@@ -195,6 +198,7 @@ class TransRouter {
 				const body = { model, messages, stream: false };
 				if (o.maxTokens) body.max_tokens = o.maxTokens;
 				if (o.temperature !== undefined) body.temperature = o.temperature;
+				if (o.reasoningEffort) body.reasoning_effort = o.reasoningEffort;
 				const r = await this.helpers.httpRequestWithAuthentication.call(this, 'transRouterApi', {
 					method: 'POST', url: `${base(creds)}/chat/completions`, body, json: true, timeout: (o.timeout || 180) * 1000,
 				});
@@ -203,6 +207,7 @@ class TransRouter {
 				out.push({
 					json: {
 						text: (ch.message && ch.message.content) || '',
+						...(ch.message && ch.message.reasoning_content ? { reasoning: ch.message.reasoning_content } : {}),
 						finish_reason: ch.finish_reason || null,
 						model: r.model || model,
 						usage: r.usage || null,
