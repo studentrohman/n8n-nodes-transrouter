@@ -1,45 +1,90 @@
-# n8n-nodes-transrouter
+# n8n-nodes-trans.router
+
+[![npm](https://img.shields.io/npm/v/n8n-nodes-transrouter)](https://www.npmjs.com/package/n8n-nodes-transrouter)
+[![license](https://img.shields.io/npm/l/n8n-nodes-transrouter)](LICENSE)
 
 n8n community nodes for **[trans.router](https://model.transdisiplin.org)** — an OpenAI-compatible LLM router with prepaid Rupiah (IDR) billing.
 Community node n8n untuk **trans.router**, router LLM kompatibel OpenAI dengan saldo prabayar Rupiah.
 
-## Nodes
+<!-- Tangkapan layar: simpan di docs/images/ lalu hapus tanda komentar baris di bawah (lihat docs/images/README.md)
+![Node trans.router di n8n](docs/images/node-chat.png)
+-->
+
+## Isi paket / What's included
 
 | Node | Fungsi / What it does |
 | --- | --- |
 | **trans.router** → *Chat* | Chat completion (non-streaming). Output: `text`, `finish_reason`, `model`, `usage` (incl. `cost_idr`). |
-| **trans.router** → *Analisis Gambar / Analyze Image* | Like OpenAI *Analyze Image*: image URL(s) or binary (base64, ≤ ~3 MB) + question. Choose a vision-capable model. |
+| **trans.router** → *Analisis Gambar / Analyze Image* | Like OpenAI *Analyze Image*: image URL(s) or binary (base64, ≤ ~3 MB) + a question. Use a vision-capable model. |
 | **trans.router** → *Daftar Model / List Models* | Models your API key may use. |
-| **trans.router Chat Model** | Sub-node for the **AI Agent** and chains (`ai_languageModel`). Supports tool calling. |
+| **trans.router Chat Model** | Sub-node for the **AI Agent** and chains (`ai_languageModel`), supports tool calling. |
 
-Also usable as an AI-Agent tool (`usableAsTool`).
+The main node is also usable as an AI Agent tool.
 
-## Credentials
+## Instalasi / Install (self-hosted n8n)
 
-Create an API key in your trans.router dashboard (`sk-td-…`).
-Base URL: `https://model.transdisiplin.org/v1` (change it if you run your own instance). The credential *Test* button calls `GET /models`.
+1. **Settings → Community Nodes → Install**
+2. Enter `n8n-nodes-transrouter`, tick the risk checkbox, **Install**.
 
-## Install (self-hosted n8n)
+<!-- ![Install community node](docs/images/install-community-node.png) -->
 
-*Settings → Community Nodes → Install →* `n8n-nodes-transrouter`
+Not available on n8n Cloud (this is not a verified community node). On Docker/queue mode, make sure community packages are enabled and workers have the package too.
 
-Not available on n8n Cloud (the package is not a verified community node).
+## Credential
 
-## Notes / Catatan
+1. Create an API key in your trans.router dashboard (`sk-td-…`).
+2. In n8n: **Credentials → New → trans.router API**, paste the key.
+3. **Base URL** defaults to `https://model.transdisiplin.org/v1` (change it only for your own instance). *Test* calls `GET /models`.
 
-- **Reasoning models** spend tokens on thinking. Set *Max Tokens* high enough (e.g. 800+), otherwise the answer may be empty.
-- **Tools with some models:** if a provider rejects tool calls unless reasoning is off (e.g. `reasoning_effort`), configure *"Reasoning saat tools"* for that model in the trans.router admin panel.
-- **Chat Model sub-node** reuses `@langchain/openai` that ships with n8n (it is not bundled). If n8n is installed in a non-standard location, set the env var `N8N_LANGCHAIN_ROOT` to the folder that contains `n8n` (e.g. `/usr/local/lib/node_modules`).
-- **AI Agent v1.x** only accepts a fixed list of chat models; use Agent **v3.1** (or newer) with this node.
-- Streaming, embeddings and `/v1/responses` are not supported yet.
+<!-- ![Credential](docs/images/credential.png) -->
+
+## Contoh pemakaian / Usage
+
+### Chat
+Node **trans.router** → Operation *Chat* → choose a **Model** (list loads from your key) → fill *Prompt* (and optional *System*).
+Reasoning models spend tokens on thinking: raise *Max Tokens* (e.g. 800+) or the answer can be empty.
+
+### Analisis Gambar / Analyze Image
+- **Input Type = URL**: one or more public image URLs, comma-separated. The provider must be able to fetch the URL.
+- **Input Type = Binary (Base64)**: name of the binary property (default `data`), e.g. after *HTTP Request* → *Response Format: File*. Total size ≤ ~3 MB, `image/*` only.
+- Options: *Detail* (auto/low/high), *Max Tokens* (default 300), *Timeout*, *Return raw response*.
+
+Example flow: `HTTP Request (download photo, Response = File)` → `trans.router (Analyze Image)` → `AI Agent`.
+
+<!-- ![Analyze Image](docs/images/node-analyze-image.png) -->
+
+### AI Agent
+1. Add an **AI Agent** node (**version 3.1 or newer**; v1.x only accepts a fixed list of chat models).
+2. Connect **trans.router Chat Model** to its *Chat Model* input and pick a model.
+3. Add tools/memory as usual.
+
+<!-- ![AI Agent](docs/images/agent-chat-model.png) -->
+
+## Catatan / Notes
+
+- **Tools with some models:** if a provider rejects tool calls unless reasoning is off (e.g. `reasoning_effort`), set *"Reasoning saat tools"* for that model in the trans.router admin panel.
+- The Chat Model sub-node reuses `@langchain/openai` shipped with n8n (not bundled). If n8n is installed in a non-standard location, set env `N8N_LANGCHAIN_ROOT` to the folder that contains `n8n` (e.g. `/usr/local/lib/node_modules`). Tested on n8n 2.47.x.
+- Not supported yet: streaming, embeddings, `/v1/responses`.
+- Each request is billed to your prepaid balance; use a dedicated key for tests.
+
+## Troubleshooting
+
+| Gejala / Symptom | Penyebab / Fix |
+| --- | --- |
+| `401` | API key salah atau dicabut / wrong or revoked key |
+| `402` | Saldo habis / balance exhausted |
+| `429` | Rate limit; coba lagi / retry later |
+| Empty answer | Naikkan *Max Tokens* untuk model reasoning |
+| Model not in Agent list (v1.x) | Upgrade the Agent node to v3.1+ |
+| Chat Model: cannot load `@langchain/openai` | Set `N8N_LANGCHAIN_ROOT` |
 
 ## Development
 
 ```bash
 node scripts/check-publish.js   # sanity check before publishing
+npm pack --dry-run              # inspect package contents
 ```
-
-Publishing: `npm publish --provenance --access public` (or create a GitHub Release; see `.github/workflows/publish.yml`).
+Publishing: `npm publish --access public`, or create a GitHub Release (`.github/workflows/publish.yml`, needs secret `NPM_TOKEN`).
 
 ## License
 
