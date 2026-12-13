@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-transrouter",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "n8n community nodes for trans.router (OpenAI-compatible API, prepaid Rupiah billing): Chat, Image Analysis, Model list, and a Chat Model sub-node for AI Agents.",
   "keywords": [
     "n8n-community-node-package",
