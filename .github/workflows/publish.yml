@@ -1,0 +1,22 @@
+name: Publish to npm
+# Terbit otomatis (dengan provenance) saat Anda membuat GitHub Release.
+# Setup sekali: di npm buat "Automation" access token, simpan di repo sebagai secret NPM_TOKEN.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write   # wajib untuk npm provenance
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: node scripts/check-publish.js
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

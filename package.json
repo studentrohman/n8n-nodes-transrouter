@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-transrouter",
+  "version": "0.3.0",
+  "description": "n8n community nodes for trans.router (OpenAI-compatible API, prepaid Rupiah billing): Chat, Image Analysis, Model list, and a Chat Model sub-node for AI Agents.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "trans.router",
+    "llm",
+    "openai-compatible",
+    "ai-agent",
+    "indonesia"
+  ],
+  "license": "MIT",
+  "author": "trans.router",
+  "homepage": "https://model.transdisiplin.org/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studentrohman/n8n-nodes-transrouter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/studentrohman/n8n-nodes-transrouter/issues"
+  },
+  "main": "index.js",
+  "files": [
+    "credentials",
+    "nodes",
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepublishOnly": "node scripts/check-publish.js"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "credentials/TransRouterApi.credentials.js"
+    ],
+    "nodes": [
+      "nodes/TransRouter/TransRouter.node.js",
+      "nodes/LmChatTransRouter/LmChatTransRouter.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
