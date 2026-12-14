@@ -62,7 +62,7 @@ Example flow: `HTTP Request (download photo, Response = File)` → `trans.router
 
 ## Catatan / Notes
 
-- **Thinking Effort** (option in Chat, Analyze Image and Chat Model): sends `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`). Empty = model default. `none` is fastest/cheapest. Supported levels per model are listed by `GET /v1/models` (`reasoning_effort.supported`); unsupported values return a clear HTTP 400. Chat also returns `reasoning` when the model exposes its thinking.
+- **Thinking Effort** (option in Chat, Analyze Image and Chat Model): sends `reasoning_effort` (`none`, `minimal`, `low`, `medium` / `med`, `high`, `xhigh` / `x-high`, `max`). Empty = model default. `none` is fastest/cheapest. Supported levels per model are listed by `GET /v1/models` (`reasoning_effort.supported`); unsupported values return a clear HTTP 400. Chat also returns `reasoning` when the model exposes its thinking.
 - **Tools with some models:** if a provider rejects tool calls unless reasoning is off (e.g. `reasoning_effort`), set *"Reasoning saat tools"* for that model in the trans.router admin panel.
 - The Chat Model sub-node reuses `@langchain/openai` shipped with n8n (not bundled). If n8n is installed in a non-standard location, set env `N8N_LANGCHAIN_ROOT` to the folder that contains `n8n` (e.g. `/usr/local/lib/node_modules`). Tested on n8n 2.47.x.
 - Not supported yet: streaming, embeddings, `/v1/responses`.

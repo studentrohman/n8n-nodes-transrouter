@@ -54,7 +54,7 @@ class LmChatTransRouter {
 					placeholder: 'Tambah opsi',
 					default: {},
 					options: [
-						{ displayName: 'Thinking Effort', name: 'reasoningEffort', type: 'options', default: '', description: 'Seberapa dalam model berpikir (reasoning_effort). Kosong = bawaan model. Pilih None/Minimal agar cepat dan hemat; High untuk soal sulit. Tidak semua model mendukung; model yang menolak akan mengembalikan galat.', options: [{ name: 'Bawaan Model', value: '' }, { name: 'None (Tanpa Berpikir)', value: 'none' }, { name: 'Minimal', value: 'minimal' }, { name: 'Low', value: 'low' }, { name: 'Medium', value: 'medium' }, { name: 'High', value: 'high' }] },
+						{ displayName: 'Thinking Effort', name: 'reasoningEffort', type: 'options', default: '', description: 'Seberapa dalam model berpikir (reasoning_effort). Kosong = bawaan model. Pilih None/Minimal agar cepat dan hemat; High untuk soal sulit. Tidak semua model mendukung; model yang menolak akan mengembalikan galat.', options: [{ name: 'Bawaan Model', value: '' }, { name: 'None (Tanpa Berpikir)', value: 'none' }, { name: 'Minimal', value: 'minimal' }, { name: 'Low', value: 'low' }, { name: 'Med (Medium)', value: 'medium' }, { name: 'High', value: 'high' }, { name: 'X-High', value: 'xhigh' }, { name: 'Max', value: 'max' }] },
 						{ displayName: 'Max Tokens', name: 'maxTokens', type: 'number', default: 1024, description: 'Model reasoning butuh nilai besar (800+)' },
 						{ displayName: 'Max Retries', name: 'maxRetries', type: 'number', default: 2 },
 						{ displayName: 'Temperature', name: 'temperature', type: 'number', typeOptions: { minValue: 0, maxValue: 2, numberPrecision: 2 }, default: 0.7 },
